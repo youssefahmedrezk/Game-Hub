@@ -5,7 +5,8 @@
 class MemoryBoard : public bgf ::Board<char>
 {
 	static constexpr char BLANK = ' ';
-	
+	bool has_line(char s) const;
+
 public:
 
 	MemoryBoard();
@@ -23,4 +24,5 @@ public:
 	MemoryConsoleUI();
 	std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
 	std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+	void display_board_matrix(const std::vector<std::vector<char>>& matrix) const override;
 };

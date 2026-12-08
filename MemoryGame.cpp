@@ -25,12 +25,13 @@ bool MemoryBoard::update_board(const bgf::Move<char>& move)
     return true;
 }
 
-bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
-    char s = player.get_symbol();
-
-    for (int i = 0; i < 3; ++i) {
+bool MemoryBoard::has_line(char s) const 
+{
+    for (int i = 0; i < 3; ++i) 
+    {
         if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
-            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
+            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) 
+        {
             return true;
         }
     }
@@ -39,13 +40,24 @@ bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
         (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
 
-bool MemoryBoard::is_draw(const bgf::Player<char>& player) const {
+bool MemoryBoard::is_draw(const bgf::Player<char>& player) const 
+{
     return n_moves == 9 && !is_win(player);
+}
+
+
+bool MemoryBoard::is_win(const bgf::Player<char>& player) const
+{
+    return has_line(player.get_symbol());
 }
 
 
 std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const
 {
+
+    if (has_line('X') || has_line('O') || n_moves == 9)
+        return board;
+
     std::vector<std::vector<char>> display = board;
 
     for (int i = 0; i < rows; ++i)
@@ -75,7 +87,8 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players
         name2 = prompt_player_name("Player O");
     }
 
-    return {
+    return 
+    {
         std::make_shared<bgf::Player<char>>(name1, 'X', bgf::PlayerType::HUMAN),
         std::make_shared<bgf::Player<char>>(name2, 'O', bgf::PlayerType::HUMAN)
     };
@@ -94,4 +107,11 @@ std::optional<bgf::Move<char>> MemoryConsoleUI::get_human_move(const bgf::Player
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
+}
+
+
+void MemoryConsoleUI::display_board_matrix(const std::vector<std::vector<char>>& matrix) const
+{
+    system("cls");
+    bgf::ConsoleUI<char> ::display_board_matrix(matrix);
 }
