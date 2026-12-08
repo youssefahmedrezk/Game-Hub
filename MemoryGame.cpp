@@ -1,0 +1,97 @@
+#include "MemoryGame.h"
+#include <algorithm>
+#include <iostream>
+#include <limits>
+
+
+MemoryBoard::MemoryBoard() : bgf::Board<char>(3, 3, BLANK)
+{}
+
+bool MemoryBoard::update_board(const bgf::Move<char>& move)
+{
+    int x = move.get_x();
+    int y = move.get_y();
+
+    char sym = move.get_symbol();
+
+    // check for valid bounds
+    if (!in_bounds(x, y) || board[x][y] != BLANK)
+    {
+        return false;
+    }
+
+    board[x][y] = sym;
+    ++n_moves;
+    return true;
+}
+
+bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
+    char s = player.get_symbol();
+
+    for (int i = 0; i < 3; ++i) {
+        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
+            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
+            return true;
+        }
+    }
+
+    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
+        (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+}
+
+bool MemoryBoard::is_draw(const bgf::Player<char>& player) const {
+    return n_moves == 9 && !is_win(player);
+}
+
+
+std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const
+{
+    std::vector<std::vector<char>> display = board;
+
+    for (int i = 0; i < rows; ++i)
+    {
+        for (int j = 0; j < columns; ++j)
+        {
+            if (display[i][j] != BLANK)
+                display[i][j] = '?';
+        }
+    }
+    return display;
+}
+
+
+
+MemoryConsoleUI ::MemoryConsoleUI() :bgf::ConsoleUI<char>(3)
+{}
+
+std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players()
+{
+    std::string name1 = prompt_player_name("Player X");
+    std::string name2 = prompt_player_name("Player O");
+
+    while (name1 == name2)
+    {
+        std::cout << "Same name, Please enter a different name for Player O\n";
+        name2 = prompt_player_name("Player O");
+    }
+
+    return {
+        std::make_shared<bgf::Player<char>>(name1, 'X', bgf::PlayerType::HUMAN),
+        std::make_shared<bgf::Player<char>>(name2, 'O', bgf::PlayerType::HUMAN)
+    };
+}
+
+
+std::optional<bgf::Move<char>> MemoryConsoleUI::get_human_move(const bgf::Player<char>& player) {
+    int x, y;
+    std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
+        << "), enter x and y (0 to 2): ";
+
+    while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
+    }
+
+    return bgf::Move<char>(x, y, player.get_symbol());
+}
