@@ -71,6 +71,15 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const
     return display;
 }
 
+std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const
+{
+    std::vector<bgf::Move<char>> moves;
+    for (int i = 0; i < rows; ++i)
+        for (int j = 0; j < columns; ++j)
+            if (board[i][j] == BLANK)
+                moves.emplace_back(i, j, symbol);
+    return moves;
+}
 
 
 MemoryConsoleUI ::MemoryConsoleUI() :bgf::ConsoleUI<char>(3)
@@ -79,20 +88,23 @@ MemoryConsoleUI ::MemoryConsoleUI() :bgf::ConsoleUI<char>(3)
 
 std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players()
 {
-    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> 
+    {
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
-        switch (type) {
+        switch (type) 
+        {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
         }
-        };
+    };
 
-    return {
+    return 
+    {
         create_player("Player X", 'X'),
         create_player("Player O", 'O')
     };
