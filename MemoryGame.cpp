@@ -76,21 +76,25 @@ std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const
 MemoryConsoleUI ::MemoryConsoleUI() :bgf::ConsoleUI<char>(3)
 {}
 
+
 std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players()
 {
-    std::string name1 = prompt_player_name("Player X");
-    std::string name2 = prompt_player_name("Player O");
+    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
 
-    while (name1 == name2)
-    {
-        std::cout << "Same name, Please enter a different name for Player O\n";
-        name2 = prompt_player_name("Player O");
-    }
+        switch (type) {
+        case bgf::PlayerType::RANDOM:
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::HUMAN:
+        default:
+            return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+        }
+        };
 
-    return 
-    {
-        std::make_shared<bgf::Player<char>>(name1, 'X', bgf::PlayerType::HUMAN),
-        std::make_shared<bgf::Player<char>>(name2, 'O', bgf::PlayerType::HUMAN)
+    return {
+        create_player("Player X", 'X'),
+        create_player("Player O", 'O')
     };
 }
 
