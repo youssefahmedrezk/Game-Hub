@@ -1,4 +1,4 @@
-#include "pyramid_Game.h"
+#include "pyramid_game.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -73,7 +73,7 @@ PyramidMinimaxPlayer::PyramidMinimaxPlayer(std::string name, char symbol):bgf::P
 (name),symbol,bgf::PlayerType:: AI){
 }
 char PyramidMinimaxPlayer::opponent_symbol() const{
-    return(this->symbol == 'x') ? 'o' : 'x';
+    return (this->symbol == 'x' || this->symbol == 'X') ? ((this->symbol == 'x') ? 'o' : 'O') : 'x';
 }
 int PyramidMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing)const{
     bgf::Player<char> me (this->name,this->symbol,bgf::PlayerType::AI);
@@ -157,4 +157,3 @@ std::optional<bgf::Move<char>>PyramidConsoleUI::get_human_move(const bgf::Player
     }
     return bgf::Move<char>(x,y,player.get_symbol());
 }
-    
