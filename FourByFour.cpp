@@ -82,7 +82,14 @@ bool FourByFourBoard::is_win(const bgf::Player<char>& player) const {
 }
 
 bool FourByFourBoard::is_draw(const bgf::Player<char>& player) const {
-    return false;
+    // Stalemate: the player who must move next has no legal move -> draw
+    // (otherwise the game would freeze forever).
+    char next = (player.get_symbol() == 'X') ? 'O' : 'X';
+    return get_valid_moves(next).empty();
+}
+
+std::unique_ptr<bgf::Board<char>> FourByFourBoard::clone() const {
+    return std::make_unique<FourByFourBoard>(*this);
 }
 
 std::vector<bgf::Move<char>> FourByFourBoard::get_valid_moves(char symbol) const {
@@ -116,10 +123,10 @@ int FourByFourMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, int
     bgf::Player<char> opp_player("OPP", opponent_symbol(), bgf::PlayerType::HUMAN);
 
     if (sim_board.is_win(ai_player)) {
-        return 100 - depth;
+        return 100 + depth;
     }
     if (sim_board.is_win(opp_player)) {
-        return depth - 100;
+        return -100 - depth;
     }
     if (sim_board.is_draw(ai_player) || depth == 0) {
         return 0;
