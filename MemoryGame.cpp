@@ -1,5 +1,6 @@
 #include "MemoryGame.h"
 #include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 
@@ -112,6 +113,10 @@ std::optional<bgf::Move<char>> MemoryConsoleUI::get_human_move(const bgf::Player
 
 void MemoryConsoleUI::display_board_matrix(const std::vector<std::vector<char>>& matrix) const
 {
+#ifdef _WIN32
     system("cls");
+#else
+    std::cout << "\033[2J\033[H";
+#endif
     bgf::ConsoleUI<char> ::display_board_matrix(matrix);
 }
