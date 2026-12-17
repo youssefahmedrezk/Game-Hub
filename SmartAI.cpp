@@ -551,11 +551,11 @@ int SafeFourByFourAIPlayer::minimax(std::vector<std::vector<char>>& b, int depth
 {
     if (check_win(b, symbol))
     {
-        return 100 - depth;
+        return 100 + depth;
     }
     if (check_win(b, opponent_symbol()))
     {
-        return depth - 100;
+        return -100 - depth;
     }
     if (depth <= 0)
     {
