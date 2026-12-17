@@ -74,7 +74,9 @@ void GameHubWindow::setupMenuPage()
         { 6, "6. Connect Four (connect 4 in a row)" },
         { 7, "7. 5x5 Tic-Tac-Toe (most 3-in-a-row wins)" },
         { 8, "8. 4x4 Moving Tic-Tac-Toe (slide pieces to make 3)" },
-        { 9, "9. Word Tic-Tac-Toe (form a valid 3-letter word)" }
+        { 9, "9. Word Tic-Tac-Toe (form a valid 3-letter word)" },
+        { 10, "10. SUS Game (score the most S-U-S sequences)" },
+        { 11, "11. Pyramid Tic-Tac-Toe (3 in a row on a pyramid)" }
     };
 
     for (const auto& g : games)
@@ -206,8 +208,8 @@ void GameHubWindow::rebuildGrid(int rows, int cols)
 void GameHubWindow::updateTypeButtons()
 {
     const char* names[3] = { "Human", "Random Computer", "Smart AI" };
-    QString p1Prefix = (currentGameId == 2) ? "Player 1 (Odd): " : "Player X: ";
-    QString p2Prefix = (currentGameId == 2) ? "Player 2 (Even): " : "Player O: ";
+    QString p1Prefix = (currentGameId == 2) ? "Player 1 (Odd): " : (currentGameId == 10 ? "Player S: " : "Player X: ");
+    QString p2Prefix = (currentGameId == 2) ? "Player 2 (Even): " : (currentGameId == 10 ? "Player U: " : "Player O: ");
     p1TypeBtn->setText(p1Prefix + names[playerTypes[0]]);
     p2TypeBtn->setText(p2Prefix + names[playerTypes[1]]);
 }
@@ -230,6 +232,8 @@ std::shared_ptr<bgf::Player<char>> GameHubWindow::makeCharPlayer(int typeIdx, co
         case 7: return std::make_shared<FiveByFiveMinimaxPlayer>(name, sym);
         case 8: return std::make_shared<SafeFourByFourAIPlayer>(name, sym);
         case 9: return std::make_shared<WordMinimaxPlayer>(name, sym);
+        case 10: return std::make_shared<SUSMinimaxPlayer>(name, sym);
+        case 11: return std::make_shared<PyramidMinimaxPlayer>(name, sym);
         default: break;
         }
     }
@@ -301,6 +305,16 @@ void GameHubWindow::openGame(int gameId)
         hintLabel->setText("Click a cell and enter a letter (A-Z) to form a 3-letter word.");
         rebuildGrid(3, 3);
         break;
+    case 10:
+        titleLabel->setText("SUS Game");
+        hintLabel->setText("Form S-U-S lines to score points! Most points when board is full wins.");
+        rebuildGrid(3, 3);
+        break;
+    case 11:
+        titleLabel->setText("Pyramid Tic-Tac-Toe");
+        hintLabel->setText("Complete 3 in a row horizontally, vertically, or diagonally on the pyramid.");
+        rebuildGrid(3, 5);
+        break;
     }
 
     startNewMatch();
@@ -337,11 +351,17 @@ void GameHubWindow::startNewMatch()
         case 7: charBoard = std::make_shared<FiveByFiveBoard>(); break;
         case 8: charBoard = std::make_shared<FourByFourBoard>(); break;
         case 9: charBoard = std::make_shared<WordBoard>(); break;
+        case 10: charBoard = std::make_shared<SUSBoard>(); break;
+        case 11: charBoard = std::make_shared<PyramidBoard>(); break;
         default: break;
         }
+        std::string n1 = (currentGameId == 10) ? "Player S" : "Player X";
+        std::string n2 = (currentGameId == 10) ? "Player U" : "Player O";
+        char s1 = (currentGameId == 10) ? 'S' : (currentGameId == 11 ? 'x' : 'X');
+        char s2 = (currentGameId == 10) ? 'U' : (currentGameId == 11 ? 'o' : 'O');
         std::array<std::shared_ptr<bgf::Player<char>>, 2> players = {
-            makeCharPlayer(playerTypes[0], "Player X", 'X'),
-            makeCharPlayer(playerTypes[1], "Player O", 'O')
+            makeCharPlayer(playerTypes[0], n1, s1),
+            makeCharPlayer(playerTypes[1], n2, s2)
         };
         charEngine = std::make_unique<bgf::GameEngine<char>>(charBoard, players, nullptr);
     }
@@ -445,7 +465,8 @@ void GameHubWindow::refreshBoardUI()
             char ch = mat[r][c];
             QPushButton* btn = cellButtons[r][c];
 
-            if (currentGameId == 4 && !DiamondBoard::is_playable(r, c))
+            if ((currentGameId == 4 && !DiamondBoard::is_playable(r, c)) ||
+                (currentGameId == 11 && ch == '#'))
             {
                 btn->setText("");
                 btn->setEnabled(false);
@@ -461,11 +482,11 @@ void GameHubWindow::refreshBoardUI()
                               selectedOrigin->second == c;
 
             QString color = "#f0f2f8";
-            if (ch == 'X' || ch == 'x')
+            if (ch == 'X' || ch == 'x' || ch == 'S')
             {
                 color = "#ff6b6b";
             }
-            else if (ch == 'O' || ch == 'o')
+            else if (ch == 'O' || ch == 'o' || ch == 'U')
             {
                 color = "#ffd166";
             }
@@ -498,6 +519,14 @@ void GameHubWindow::refreshBoardUI()
     {
         const auto& p = charEngine->get_current_player();
         QString txt = QString::fromStdString(p.get_name()) + " (" + QChar(p.get_symbol()) + ")";
+        if (currentGameId == 10)
+        {
+            auto sus = std::dynamic_pointer_cast<SUSBoard>(charBoard);
+            if (sus)
+            {
+                txt += QString("  |  S: %1  U: %2").arg(sus->get_score('S')).arg(sus->get_score('U'));
+            }
+        }
         if (!human)
         {
             txt += " - Thinking...";

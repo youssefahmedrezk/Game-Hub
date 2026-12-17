@@ -17,6 +17,8 @@ HEADERS += \
     NumericalBoard.h \
     NumericalBoardUI.h \
     WordBoard.h \
+    SUS.h \
+    pyramid_game.h \
     SmartAI.h \
     GameHubWindow.h
 
@@ -33,6 +35,8 @@ SOURCES += \
     NumericalBoard.cpp \
     NumericalBoardUI.cpp \
     WordBoard.cpp \
+    SUS.cpp \
+    pyramid_game.cpp \
     SmartAI.cpp
 
 # To run the console menu instead of Qt GUI, comment out main_qt.cpp and GameHubWindow.cpp above and uncomment below:

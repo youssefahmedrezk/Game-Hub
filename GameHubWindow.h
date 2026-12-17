@@ -26,6 +26,8 @@
 #include "MisereGame.h"
 #include "NumericalBoard.h"
 #include "WordBoard.h"
+#include "SUS.h"
+#include "pyramid_game.h"
 #include "SmartAI.h"
 
 class GameHubWindow : public QMainWindow

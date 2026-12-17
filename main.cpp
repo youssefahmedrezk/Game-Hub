@@ -16,6 +16,8 @@
 #include "NumericalBoardUI.h"
 #include "SmartAI.h"
 #include "WordBoard.h"
+#include "SUS.h"
+#include "pyramid_game.h"
 using namespace std;
 using namespace bgf;
 
@@ -97,8 +99,10 @@ int main()
              << "7. 5x5 Tic-Tac-Toe (most 3-in-a-row wins)\n"
              << "8. 4x4 Moving Tic-Tac-Toe (move pieces to make 3 in a row)\n"
              << "9. Word Tic-Tac-Toe (form a valid 3-letter word)\n"
+             << "10. SUS Game (score the most S-U-S sequences)\n"
+             << "11. Pyramid Tic-Tac-Toe (3 in a row on a pyramid)\n"
              << "0. Quit\n";
-        int choice = ask("Choose: ", 0, 9);
+        int choice = ask("Choose: ", 0, 11);
         if (choice == 1)
         {
             play<char, MemoryBoard, MemoryConsoleUI>('X', 'O',
@@ -143,6 +147,16 @@ int main()
         {
             play<char, WordBoard, WordConsoleUI>('X', 'O',
                 [](const string& n, char s) -> shared_ptr<Player<char>> { return make_shared<WordMinimaxPlayer>(n, s); });
+        }
+        else if (choice == 10)
+        {
+            play<char, SUSBoard, SUSConsoleUI>('S', 'U',
+                [](const string& n, char s) -> shared_ptr<Player<char>> { return make_shared<SUSMinimaxPlayer>(n, s); });
+        }
+        else if (choice == 11)
+        {
+            play<char, PyramidBoard, PyramidConsoleUI>('x', 'o',
+                [](const string& n, char s) -> shared_ptr<Player<char>> { return make_shared<PyramidMinimaxPlayer>(n, s); });
         }
         else
         {
