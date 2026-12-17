@@ -2,7 +2,7 @@
 // Uses ConnectFourBoard / ConnectFourMinimaxPlayer and bgf::GameEngine (UI = nullptr).
 // Build as a Windows Application (Linker > System > SubSystem = Windows).
 // Do NOT put this file in the same project as the console main().
-// The project must also contain ConnectFour.h/.cpp, ConnectFourAI.h/.cpp and BoardGame_Framework.h.
+// The project must also contain ConnectFour.h/.cpp and BoardGame_Framework.h.
 
 #define NOMINMAX
 #include <windows.h>
@@ -11,7 +11,6 @@
 #include <string>
 
 #include "ConnectFour.h"
-#include "ConnectFourAI.h"
 
 // ---------- Colors ----------
 const COLORREF COL_BG         = RGB(14, 20, 40);    // window background
